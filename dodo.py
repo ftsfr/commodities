@@ -162,18 +162,46 @@ def task_calc():
         "file_dep": [
             "src/create_ftsfr_datasets.py",
             "src/calc_commodities_returns.py",
+            "src/calc_hkm_commodity_returns.py",
+            "src/load_futures_data.py",
+            DATA_DIR / "gsci_indices.parquet",
+            DATA_DIR / "wrds_futures.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "ftsfr_commodities_returns.parquet",
+            DATA_DIR / "ftsfr_commodities_hkm_returns.parquet",
+        ],
+        "verbosity": 2,
+        "task_dep": ["pull_bbg_commodities_basis", "pull_wrds_futures"],
+    }
+
+
+def task_validate():
+    """Check the HKM portfolios against the columns HKM posted."""
+    return {
+        "actions": ["python src/validate_hkm_commodities.py"],
+        "file_dep": [
+            "src/validate_hkm_commodities.py",
+            "src/calc_hkm_commodity_returns.py",
+            "src/load_futures_data.py",
+            "src/extract_hkm_cmdty.py",
+            DATA_DIR / "wrds_futures.parquet",
             DATA_DIR / "ftsfr_he_kelly_manela_all.parquet",
         ],
-        "targets": [DATA_DIR / "ftsfr_commodities_returns.parquet"],
+        "targets": [OUTPUT_DIR / "hkm_commodities_validation.csv"],
         "verbosity": 2,
-        "task_dep": ["pull_bbg_commodities_basis", "format_hkm"],
+        "task_dep": ["pull_wrds_futures", "format_hkm"],
     }
 
 
 notebook_tasks = {
     "summary_commodities_ipynb": {
         "path": "./src/summary_commodities_ipynb.py",
-        "file_dep": [],
+        "file_dep": [
+            DATA_DIR / "ftsfr_commodities_returns.parquet",
+            DATA_DIR / "ftsfr_commodities_hkm_returns.parquet",
+            "src/calc_commodities_returns.py",
+        ],
         "targets": [],
     },
 }
@@ -215,10 +243,13 @@ def task_generate_charts():
         "actions": ["python src/generate_chart.py"],
         "file_dep": [
             "src/generate_chart.py",
+            "src/calc_commodities_returns.py",
             DATA_DIR / "ftsfr_commodities_returns.parquet",
+            DATA_DIR / "ftsfr_commodities_hkm_returns.parquet",
         ],
         "targets": [
             OUTPUT_DIR / "commodities_cumulative_returns.html",
+            OUTPUT_DIR / "commodities_hkm_cumulative_returns.html",
         ],
         "verbosity": 2,
         "task_dep": ["calc"],
@@ -233,6 +264,7 @@ def task_generate_pipeline_site():
             "chartbook.toml",
             *notebook_files,
             OUTPUT_DIR / "commodities_cumulative_returns.html",
+            OUTPUT_DIR / "commodities_hkm_cumulative_returns.html",
         ],
         "verbosity": 2,
         "task_dep": ["run_notebooks", "generate_charts"],

@@ -1,6 +1,6 @@
 [project]
 name = "Commodities"
-description = "Commodity futures returns and basis data from Bloomberg and WRDS"
+description = "Monthly excess returns of commodity futures, from S&P GSCI indices and from contract settlements"
 contributors = [
     "Jeremy Bejarano",
 ]
@@ -22,16 +22,12 @@ publishable = true
 
 [dataframes.ftsfr_commodities_returns]
 name = "ftsfr_commodities_returns"
-description = "Monthly commodity returns matched to HKM factors"
+description = "Monthly excess returns of 24 S&P GSCI single-commodity indices"
 sources = [
     "Bloomberg",
-    "WRDS",
-    "He-Kelly-Manela",
 ]
 providers = [
     "Bloomberg",
-    "WRDS",
-    "AQR",
 ]
 contact_required = [
     "no",
@@ -41,7 +37,6 @@ pre_approved = [
 ]
 provider_links = [
     "https://bloomberg.com",
-    "https://wrds-www.wharton.upenn.edu",
 ]
 tags = [
     "commodities",
@@ -54,50 +49,114 @@ tags = [
 ]
 access_types = [
     "Bloomberg Terminal",
-    "WRDS",
-    "Public",
 ]
-license = "Bloomberg / WRDS / Public"
+license = "Bloomberg"
 restrictions = "No"
-pull_method = "GSCI indices from Bloomberg, matched to HKM commodity factors"
+pull_method = "S&P GSCI excess return indices from Bloomberg via xbbg"
 path = "./_data/ftsfr_commodities_returns.parquet"
 date_col = "ds"
 docs = """
-## Commodity Returns
+## S&P GSCI Single-Commodity Indices
 
-Monthly returns for commodities constructed from GSCI indices and futures data.
+Monthly simple excess returns of 24 S&P GSCI single-commodity indices, with no interest on collateral. Each index holds one futures contract at a time and rolls it from the fifth to the ninth business day of the month.
+
+The indices are those of Koijen, Moskowitz, Pedersen and Vrugt (2018), "Carry", appendix B. An earlier draft of He, Kelly and Manela (2017) used them too (footnote 26). The published paper's portfolios are in ftsfr_commodities_hkm_returns.
+
+Data built before December 2026 left out natural gas and ended with a partial month, and should be rebuilt. The README has the details.
 
 ### Columns
 
 | Column | Description |
 |--------|-------------|
-| unique_id | Commodity identifier (GSCI ticker with _Return suffix) |
-| ds | Date (YYYYMM format) |
-| y | Monthly return |
-
-### Methodology
-
-- GSCI excess return indices from Bloomberg
-- Returns matched to He-Kelly-Manela commodity factors
-- Uses Hungarian algorithm for optimal correlation-based matching
+| unique_id | GSCI ticker with a suffix, e.g. SPGCGCP Index_PX_LAST_Return |
+| ds | Last trading day of the month |
+| y | Monthly excess return, as a decimal (0.01 is 1%) |
 
 ### Commodities Covered
 
-- Energy: Crude Oil, Natural Gas, Heating Oil, Gasoline
-- Metals: Gold, Silver, Copper, Aluminum, Nickel, Lead, Zinc
-- Agriculture: Corn, Wheat, Soybeans, Sugar, Coffee, Cocoa, Cotton
+- Energy: Brent Crude Oil, WTI Crude Oil, Gasoil, Heating Oil, Unleaded Gasoline, Natural Gas
+- Metals: Gold, Silver, and on the LME Aluminum, Copper, Lead, Nickel, Zinc
+- Agriculture: Corn, Wheat, Kansas Wheat, Soybeans, Sugar, Coffee, Cocoa, Cotton
 - Livestock: Lean Hogs, Live Cattle, Feeder Cattle
 
-### Data Sources
+### Data Source
 
-- Bloomberg: GSCI indices, commodity futures prices
-- WRDS: Futures contract data
-- He-Kelly-Manela: Commodity factor reference
+Bloomberg: S&P GSCI excess return indices
+"""
+
+[dataframes.ftsfr_commodities_hkm_returns]
+name = "ftsfr_commodities_hkm_returns"
+description = "Monthly excess returns of the 23 commodity futures portfolios of He, Kelly and Manela (2017)"
+sources = [
+    "LSEG Datastream futures",
+]
+providers = [
+    "WRDS",
+]
+contact_required = [
+    "no",
+]
+pre_approved = [
+    "No",
+]
+provider_links = [
+    "https://wrds-www.wharton.upenn.edu",
+]
+tags = [
+    "commodities",
+    "futures",
+    "returns",
+    "HKM",
+    "energy",
+    "metals",
+    "agriculture",
+]
+access_types = [
+    "WRDS",
+]
+license = "WRDS"
+restrictions = "No"
+pull_method = "Contract settlements from WRDS (tr_ds_fut)"
+path = "./_data/ftsfr_commodities_hkm_returns.parquet"
+date_col = "ds"
+docs = """
+## HKM Commodity Portfolios
+
+Monthly simple excess returns of the 23 commodity portfolios of He, Kelly and Manela (2017), with no interest on collateral. Each portfolio weights equally the futures contracts that are 1 to 4 months from delivery.
+
+### Columns
+
+| Column | Description |
+|--------|-------------|
+| unique_id | Commodity, e.g. Crude Oil |
+| ds | Last trading day of the month |
+| y | Monthly excess return, as a decimal (0.01 is 1%) |
+
+### Methodology
+
+- A contract's return is its last settlement in the month over its last settlement in the month before, minus 1, so no return spans a roll.
+- A contract is used if its delivery month is 1 to 4 months after the month of the return.
+- The portfolio return is the equal-weighted average of the simple returns.
+
+He, Kelly and Manela's posted columns are consistent with average log returns plus the riskfree rate. Computed that way, our portfolios agree with all 23 columns, with a median gap of 0.2 to 0.3 basis points. We publish simple returns, whose mean is 30 basis points a month higher on average.
+
+### Commodities Covered
+
+- Energy: Crude Oil, Gasoline (unleaded until April 2006, then RBOB), Heating Oil
+- Metals: Copper, Gold, Palladium, Platinum, Silver
+- Agriculture: Canola, Cocoa, Coffee, Corn, Cotton, Lumber, Oats, Orange Juice, Rough Rice, Soybean Meal, Soybeans, Wheat
+- Livestock: Feeder Cattle, Lean Hogs, Live Cattle
+
+Soybeans, wheat, oats and rough rice end in June 2015, where the WRDS data under these product codes stops. Lumber ends in April 2023. Commodity names are inferred from prices. The README lists the product codes and the first and last month of each commodity.
+
+### Data Source
+
+WRDS: contract settlements of LSEG Datastream futures (tr_ds_fut)
 """
 
 [charts.commodities_cumulative_returns]
 name = "Commodities Cumulative Returns"
-description = "Cumulative returns showing growth of $1 invested in commodities"
+description = "Cumulative excess returns of 24 S&P GSCI single-commodity indices"
 dataframe = "ftsfr_commodities_returns"
 path = "./_output/commodities_cumulative_returns.html"
 tags = [
@@ -109,22 +168,42 @@ tags = [
     "agriculture",
 ]
 docs = """
-## Commodities Cumulative Returns
+## Cumulative Excess Returns of S&P GSCI Single-Commodity Indices
 
-Cumulative returns showing growth of $1 invested in commodities constructed from GSCI indices and futures data.
-
-### Commodities Covered
-
-- Energy: Crude Oil, Natural Gas, Heating Oil, Gasoline
-- Metals: Gold, Silver, Copper, Aluminum, Nickel, Lead, Zinc
-- Agriculture: Corn, Wheat, Soybeans, Sugar, Coffee, Cocoa, Cotton
-- Livestock: Lean Hogs, Live Cattle, Feeder Cattle
+Compounded monthly excess returns of each commodity, on a log scale. Each line starts from 1 just before the first month of its series, so the levels of series with different start dates are not comparable.
 
 ### Calculation
 
-Cumulative return = Product of (1 + monthly return) over time
+Cumulative excess return = Product of (1 + monthly excess return) over time
 
-### Data Sources
+### Data Source
 
-Bloomberg GSCI indices, WRDS futures data
+Bloomberg: S&P GSCI excess return indices
+"""
+
+[charts.commodities_hkm_cumulative_returns]
+name = "HKM Commodity Portfolios Cumulative Returns"
+description = "Cumulative excess returns of the 23 commodity portfolios of He, Kelly and Manela (2017)"
+dataframe = "ftsfr_commodities_hkm_returns"
+path = "./_output/commodities_hkm_cumulative_returns.html"
+tags = [
+    "commodities",
+    "futures",
+    "cumulative returns",
+    "energy",
+    "metals",
+    "agriculture",
+]
+docs = """
+## Cumulative Excess Returns of the HKM Commodity Portfolios
+
+Compounded monthly excess returns of each commodity, on a log scale. Each line starts from 1 just before the first month of its series, so the levels of series with different start dates are not comparable.
+
+### Calculation
+
+Cumulative excess return = Product of (1 + monthly excess return) over time
+
+### Data Source
+
+WRDS: contract settlements of LSEG Datastream futures
 """

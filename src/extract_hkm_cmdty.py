@@ -1,5 +1,5 @@
 """
-Extract commodity factors from He-Kelly-Manela dataset.
+Extract the commodity portfolios from the He-Kelly-Manela dataset.
 
 This module loads the HKM dataset from the local _data directory.
 """
@@ -22,10 +22,10 @@ def load_he_kelly_manela_all(data_dir=DATA_DIR):
 
 
 def extract_hkm_cmdty(data_dir=DATA_DIR):
-    """Extract commodity columns from He-Kelly-Manela dataset."""
+    """Extract the commodity columns and the riskfree rate, for months with all of them."""
     he_kelly_manela = load_he_kelly_manela_all(data_dir)
 
-    col_lst = ["yyyymm"]
+    col_lst = ["yyyymm", "rf"]
     for i in range(1, 10):
         col_lst.append(f"Commod_0{i}")
     for i in range(10, 24):

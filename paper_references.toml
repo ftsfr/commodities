@@ -1,18 +1,33 @@
 # Paper References for Commodities Module
 
+[HeKellyManela2017]
+title = "Intermediary Asset Pricing: New Evidence from Many Asset Classes"
+authors = "Zhiguo He, Bryan Kelly, Asaf Manela"
+year = 2017
+journal = "Journal of Financial Economics 126(1), 1-35"
+description = "Source of the construction of ftsfr_commodities_hkm_returns: for each commodity, an equal-weighted portfolio of all futures contracts with maturities up to four months (section 3.1)."
+data_sources = ["Commodity Research Bureau futures"]
+
+[KoijenMoskowitzPedersenVrugt2018]
+title = "Carry"
+authors = "Ralph Koijen, Tobias Moskowitz, Lasse Heje Pedersen, Evert Vrugt"
+year = 2018
+journal = "Journal of Financial Economics 127(2), 197-225"
+description = "Source of the 24 S&P GSCI excess return indices in ftsfr_commodities_returns (appendix B, table B.3)."
+data_sources = ["Bloomberg"]
+
 [Yang2013]
-title = "What Does the Yield Curve Tell Us About GDP Growth?"
+title = "Investment Shocks and the Commodity Basis Spread"
 authors = "Fan Yang"
 year = 2013
-description = "The paper identifies a 'slope' factor in the cross-section of commodity futures returns, where high-basis commodity futures exhibit higher loadings on this factor."
-empirical_facts = [
-    "High-basis commodity futures tend to have higher expected returns than low-basis futures.",
-    "There is a 10% annual return spread between high-basis and low-basis commodity futures portfolios.",
-    "The basis spread in commodity futures is similar to the return spread in high and low forward rate currencies in the foreign exchange market.",
-]
-lessons_learned = [
-    "The slope factor is a crucial component in explaining the cross-sectional returns of commodity futures.",
-    "Investment shocks, representing technological progress, are significantly correlated with the slope factor in commodity futures.",
-    "Understanding the source of the basis spread is essential due to its large economic magnitude.",
-]
-data_sources = ["GSCI methodology", "Commodity futures data"]
+journal = "Journal of Financial Economics 110(1), 164-184"
+description = "Source of the list of commodities from which He, Kelly and Manela (2017) start. The paper identifies a slope factor in the cross-section of commodity futures returns: high-basis commodity futures have higher loadings on it."
+data_sources = ["Commodity Research Bureau futures"]
+
+[GortonHayashiRouwenhorst2013]
+title = "The Fundamentals of Commodity Futures Returns"
+authors = "Gary Gorton, Fumio Hayashi, K. Geert Rouwenhorst"
+year = 2013
+journal = "Review of Finance 17(1), 35-105"
+description = "Source of the change from unleaded gasoline to RBOB contracts in 2006."
+data_sources = ["Commodity Research Bureau futures"]
