@@ -9,7 +9,7 @@ sys.path.insert(1, "./src/")
 
 import pandas as pd
 import polars as pl
-import wrds
+from wrds_once import connection
 import chartbook
 
 BASE_DIR = chartbook.env.get_project_root()
@@ -31,14 +31,13 @@ def fetch_wrds_contract_info(product_contract_code):
     pandas.DataFrame
         Columns include: futcode, contrcode, contrname, contrdate, startdate, lasttrddate.
     """
-    db = wrds.Connection(wrds_username=WRDS_USERNAME)
+    db = connection(WRDS_USERNAME)
     query = f"""
     SELECT futcode, contrcode, contrname, contrdate, startdate, lasttrddate
     FROM tr_ds_fut.wrds_contract_info
     WHERE contrcode = {product_contract_code}
     """
     df = db.raw_sql(query)
-    db.close()
     return df
 
 
@@ -56,7 +55,7 @@ def fetch_wrds_fut_contract(futcodes_contrdates):
     pandas.DataFrame
         Columns include: futcode, date_, settlement, and a 'contrdate' column mapped from futcodes_contrdates.
     """
-    db = wrds.Connection(wrds_username=WRDS_USERNAME)
+    db = connection(WRDS_USERNAME)
     # Cast futcodes to plain Python ints so the SQL IN (...) clause emits
     # integer literals (e.g. 12345) rather than numpy reprs like
     # np.float64(12345.0), which postgres interprets as schema "np".
@@ -69,7 +68,6 @@ def fetch_wrds_fut_contract(futcodes_contrdates):
     df = db.raw_sql(query)
     df["date_"] = pd.to_datetime(df["date_"])
     df["contrdate"] = df["futcode"].map(futcodes_contrdates)
-    db.close()
     return df
 
 
@@ -127,7 +125,7 @@ def pull_wrds_tables(data_dir=DATA_DIR):
     """
     Pull selected tables from WRDS.
     """
-    db = wrds.Connection(wrds_username=WRDS_USERNAME)
+    db = connection(WRDS_USERNAME)
     df = db.get_table(library="tr_ds_fut", table="wrds_cseries_info")
     df.to_csv(data_dir / "wrds_cseries_info.csv")
     df.to_parquet(data_dir / "wrds_cseries_info.parquet")
@@ -136,7 +134,6 @@ def pull_wrds_tables(data_dir=DATA_DIR):
     df.to_csv(data_dir / "dsfutcalcserval.csv")
     df.to_parquet(data_dir / "dsfutcalcserval.parquet")
 
-    db.close()
 
 
 if __name__ == "__main__":
