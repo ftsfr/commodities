@@ -11,9 +11,9 @@ Both files are in `_data` and have the same columns: `unique_id`, `ds` (last tra
 | File | What it holds | Series | Rows | Sample |
 |---|---|---|---|---|
 | `ftsfr_commodities_returns.parquet` | S&P GSCI single-commodity excess return indices, which hold one contract at a time | 24 | 11,908 | Jan 1970 to Jul 2025 |
-| `ftsfr_commodities_hkm_returns.parquet` | The commodity portfolios of He, Kelly and Manela (2017), equal-weighted over the contracts 1 to 4 months from delivery | 23 | 12,556 | Feb 1973 to Dec 2025 |
+| `ftsfr_commodities_hkm_returns.parquet` | The commodity portfolios of He, Kelly and Manela (2017), equal-weighted over the contracts 1 to 4 months from delivery | 23 | 12,650 | Feb 1973 to Nov 2026 |
 
-Series start at different dates, and in the second file some end early. The counts are for the data pulled in January 2026.
+Series start at different dates, and in the second file some end early. The counts are for the futures data pulled from WRDS in December 2026 and the Bloomberg data pulled in 2025. In the WRDS table, the contracts of the US exchanges (CME, NYMEX and COMEX) stop on 3 April 2026, so 13 series of the second file end in March 2026. The ICE contracts continue.
 
 ## S&P GSCI single-commodity indices
 
@@ -43,7 +43,7 @@ The paper does not say from when the four months are counted. Counting from the 
 ### Cleaning
 
 - Exact duplicate rows and settlements that are not positive are dropped. The only negative WTI price, -37.63 on 2020-04-20, is genuine. The contract settled at 10.01 the next day, its last, so its April return does not depend on the dropped price. The 10.01 is genuine too, and is out of line with the other contracts by a factor of 1.86, just under the threshold of the next rule. Without it, the April 2020 return would be -18.3% and not -28.4%.
-- An isolated bad price is dropped: a settlement that is out of line with the other contracts of the same commodity by more than a factor of 2, compared with that contract's usual gap over the 11 settlements around it. A move of the whole curve is not flagged. The rule removes 7 of 3.6 million settlements. Only one affects a return: 461.00 for the January 2026 WTI contract on 2025-12-22, after 56.66. Without the rule, the crude oil return of December 2025 would be +171% and not -2.0%.
+- An isolated bad price is dropped: a settlement that is out of line with the other contracts of the same commodity by more than a factor of 2, compared with that contract's usual gap over the 11 settlements around it. A move of the whole curve is not flagged. In the data pulled in January 2026, the rule removes 7 of 3.6 million settlements. Only one affects a return: 461.00 for the January 2026 WTI contract on 2025-12-22, after 56.66. Without the rule, the crude oil return of December 2025 would be +171% and not -2.0%.
 - A commodity's last month is dropped unless its data reach the last business day.
 
 `ds` is the last day of the month on which at least two of the commodities settled, because one market can be open on a US holiday. The two datasets have the same `ds` in every shared month except December 2004 (the 31st in the GSCI file, the 30th in this one), so merge them on the month.
@@ -52,27 +52,27 @@ The paper does not say from when the four months are counted. Counting from the 
 
 | `unique_id` | WRDS `contrcode` | HKM column | First month | Last month |
 |---|---|---|---|---|
-| `Canola` | 3161 | `Commod_23` | Feb 1980 | Dec 2025 |
-| `Cocoa` | 1980 | `Commod_02` | Mar 1974 | Dec 2025 |
-| `Coffee` | 2038 | `Commod_10` | Nov 1978 | Dec 2025 |
-| `Copper` | 2026 | `Commod_07` | Sep 1988 | Dec 2025 |
-| `Corn` | 3247 | `Commod_01` | Feb 1973 | Dec 2025 |
-| `Cotton` | 1992 | `Commod_04` | Nov 1978 | Dec 2025 |
-| `Crude Oil` | 1986 | `Commod_03` | Apr 1983 | Dec 2025 |
-| `Feeder Cattle` | 3250 | `Commod_05` | Aug 1978 | Dec 2025 |
-| `Gasoline` | 2032 (unleaded), 2091 (RBOB) | `Commod_17` | Jan 1985 | Dec 2025 |
-| `Gold` | 2020 | `Commod_06` | Oct 1978 | Dec 2025 |
-| `Heating Oil` | 2029 | `Commod_08` | Dec 1978 | Dec 2025 |
-| `Lean Hogs` | 2676 | `Commod_13` | Jun 1974 | Dec 2025 |
-| `Live Cattle` | 2675 | `Commod_12` | Feb 1979 | Dec 2025 |
+| `Canola` | 3161 | `Commod_23` | Feb 1980 | Nov 2026 |
+| `Cocoa` | 1980 | `Commod_02` | Mar 1974 | Nov 2026 |
+| `Coffee` | 2038 | `Commod_10` | Nov 1978 | Nov 2026 |
+| `Copper` | 2026 | `Commod_07` | Sep 1988 | Mar 2026 |
+| `Corn` | 3247 | `Commod_01` | Feb 1973 | Mar 2026 |
+| `Cotton` | 1992 | `Commod_04` | Nov 1978 | Nov 2026 |
+| `Crude Oil` | 1986 | `Commod_03` | Apr 1983 | Mar 2026 |
+| `Feeder Cattle` | 3250 | `Commod_05` | Aug 1978 | Mar 2026 |
+| `Gasoline` | 2032 (unleaded), 2091 (RBOB) | `Commod_17` | Jan 1985 | Mar 2026 |
+| `Gold` | 2020 | `Commod_06` | Oct 1978 | Mar 2026 |
+| `Heating Oil` | 2029 | `Commod_08` | Dec 1978 | Mar 2026 |
+| `Lean Hogs` | 2676 | `Commod_13` | Jun 1974 | Mar 2026 |
+| `Live Cattle` | 2675 | `Commod_12` | Feb 1979 | Mar 2026 |
 | `Lumber` | 361 | `Commod_11` | Sep 1978 | Apr 2023 |
 | `Oats` | 385 | `Commod_14` | Nov 1978 | Jun 2015 |
-| `Orange Juice` | 2036 | `Commod_09` | Mar 1974 | Dec 2025 |
-| `Palladium` | 2065 | `Commod_15` | Nov 1978 | Dec 2025 |
-| `Platinum` | 2074 | `Commod_16` | Mar 1973 | Dec 2025 |
+| `Orange Juice` | 2036 | `Commod_09` | Mar 1974 | Nov 2026 |
+| `Palladium` | 2065 | `Commod_15` | Nov 1978 | Mar 2026 |
+| `Platinum` | 2074 | `Commod_16` | Mar 1973 | Mar 2026 |
 | `Rough Rice` | 379 | `Commod_18` | Sep 1986 | Jun 2015 |
-| `Silver` | 2108 | `Commod_20` | Feb 1973 | Dec 2025 |
-| `Soybean Meal` | 3256 | `Commod_21` | Mar 1974 | Dec 2025 |
+| `Silver` | 2108 | `Commod_20` | Feb 1973 | Mar 2026 |
+| `Soybean Meal` | 3256 | `Commod_21` | Mar 1974 | Mar 2026 |
 | `Soybeans` | 396 | `Commod_19` | Nov 1978 | Jun 2015 |
 | `Wheat` | 430 | `Commod_22` | Nov 1978 | Jun 2015 |
 
@@ -104,7 +104,8 @@ These points concern `ftsfr_commodities_returns`. The 11,530 rows that remain fr
 
 - Bloomberg Terminal, for the GSCI indices
 - WRDS account with Datastream futures (`tr_ds_fut`)
-- Python 3.10+
+- Python 3.12, which uv installs if it is missing
+- For a Bloomberg pull, `xbbg` 0.7.7 and Bloomberg's `blpapi`: run `uv run --extra bloomberg doit`
 
 HKM's data, used only for the check, is downloaded by this pipeline from Asaf Manela's site.
 
@@ -112,18 +113,19 @@ HKM's data, used only for the check, is downloaded by this pipeline from Asaf Ma
 
 1. Ensure Bloomberg Terminal is running
 2. Configure WRDS credentials in `~/.pgpass`
-3. Install dependencies: `pip install -r requirements.txt`
-4. Run pipeline: `doit`
+3. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). On the first run it installs Python and every
+   package, at the versions in `uv.lock`
+4. Run pipeline: `uv run doit`
 
 `doit` may pull from WRDS and download the data of He, Kelly and Manela again, even if the files are in `_data`. To rebuild from data already in `_data`, without any pull, run:
 
 ```
-python src/create_ftsfr_datasets.py
-python src/validate_hkm_commodities.py
-python src/generate_chart.py
+uv run python src/create_ftsfr_datasets.py
+uv run python src/validate_hkm_commodities.py
+uv run python src/generate_chart.py
 ```
 
-Run the tests, which need no licensed data, with `python -m pytest tests`.
+Run the tests, which need no licensed data, with `uv run python -m pytest tests`.
 
 ## References
 
