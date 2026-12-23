@@ -105,25 +105,28 @@ These points concern `ftsfr_commodities_returns`. The 11,530 rows that remain fr
 - Bloomberg Terminal, for the GSCI indices
 - WRDS account with Datastream futures (`tr_ds_fut`)
 - Python 3.12, which uv installs if it is missing
-- For a Bloomberg pull, `xbbg` 0.7.7 and Bloomberg's `blpapi`: run `uv run --extra bloomberg doit`
 
 HKM's data, used only for the check, is downloaded by this pipeline from Asaf Manela's site.
 
 ## Setup
 
-1. Ensure Bloomberg Terminal is running
-2. Configure WRDS credentials in `~/.pgpass`
-3. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). On the first run it installs Python and every
+1. Configure WRDS credentials in `~/.pgpass`
+2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). On the first run it installs Python and every
    package, at the versions in `uv.lock`
-4. Run pipeline: `uv run doit`
+3. Run pipeline: `uv run doit`
 
-`doit` may pull from WRDS and download the data of He, Kelly and Manela again, even if the files are in `_data`. To rebuild from data already in `_data`, without any pull, run:
+To pull from Bloomberg, open the Bloomberg Terminal on the same computer and run
 
+```bash
+BLOOMBERG_TERMINAL_OPEN=1 uv run --extra bloomberg doit
 ```
-uv run python src/create_ftsfr_datasets.py
-uv run python src/validate_hkm_commodities.py
-uv run python src/generate_chart.py
-```
+
+In PowerShell: `$env:BLOOMBERG_TERMINAL_OPEN=1; uv run --extra bloomberg doit`. This overwrites the Bloomberg files in
+`_data`. It also installs `xbbg` 0.7.7 and Bloomberg's `blpapi`. Without the setting, `uv run doit` uses the files in
+`_data` and does not contact Bloomberg.
+
+WRDS and the data of He, Kelly and Manela are pulled once. To pull them again, run `uv run doit forget` with the name of the
+pull task (`uv run doit list` shows the names), and then `uv run doit`.
 
 Run the tests, which need no licensed data, with `uv run python -m pytest tests`.
 
