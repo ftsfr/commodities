@@ -2,6 +2,8 @@
 
 Monthly excess returns of commodity futures, in two datasets that go back to the early 1970s.
 
+**Replication.** The first dataset replicates the commodity rows of Table 1 in Koijen, Moskowitz, Pedersen and Vrugt (2018) to about 0.1 percentage points a year; the second replicates all 23 commodity portfolios that He, Kelly and Manela (2017) post, with a median gap of 0.3 basis points a month when computed as they do, from log returns plus the riskfree rate (see the [replication notes](docs_src/replication_notes.md#check-against-hkms-posted-data)).
+
 ## What you get
 
 | File in `_data/` | Content | Sample |
